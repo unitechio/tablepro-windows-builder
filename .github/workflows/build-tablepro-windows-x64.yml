@@ -63,6 +63,22 @@ jobs:
       - name: Show checked-out commit
         run: git log -1 --format='%H %ci %s'
 
+      # Cache the expensive parts (Rust crates + target, NuGet, Go modules)
+      # so repeat builds skip most of the cold compile. First run with this
+      # step is still cold; it saves the cache for the next ones.
+      - name: Cache Rust, NuGet and Go build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            core/target
+            ~/.nuget/packages
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-tablepro-${{ hashFiles('core/Cargo.lock', 'windows/**/*.csproj', 'apple/Native/OracleBridge/go.sum', 'apple/Native/HanaBridge/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-tablepro-
+
       # rust-toolchain.toml at the repository root pins channel 1.98; keep this
       # in step with it (upstream workflows hardcode the same value).
       - name: Install Rust 1.98 (x86_64-pc-windows-msvc)
