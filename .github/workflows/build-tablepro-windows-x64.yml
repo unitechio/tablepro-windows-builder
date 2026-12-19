@@ -23,11 +23,6 @@ on:
         required: true
         default: main
         type: string
-      require_oracle:
-        description: Fail if tablepro-oracle-helper.exe is missing from the publish folder
-        required: false
-        default: true
-        type: boolean
       package_msix:
         description: Also build an unsigned MSIX package
         required: false
@@ -119,7 +114,6 @@ jobs:
           $needed = 'TablePro.exe', 'tablepro_ffi.dll', 'tablepro-cli.exe',
             'tablepro-hana-helper.exe', 'conpty.dll', 'x64\OpenConsole.exe',
             'Microsoft.WindowsAppRuntime.dll'
-          if ('${{ inputs.require_oracle }}' -eq 'true') { $needed += 'tablepro-oracle-helper.exe' }
           $missing = @($needed | Where-Object { -not (Test-Path (Join-Path $app $_)) })
           if ($missing) { throw "Publish folder lacks: $($missing -join ', ')" }
           if (Test-Path (Join-Path $app TablePro.dll)) {
